@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Lunar Calendar</title>
+  <style>
+    body { margin:0; padding:16px; font-family: ui-serif, Georgia, "Times New Roman", serif; }
+    .card { background: rgba(255,255,255,0.85); border-radius: 16px; padding: 16px; }
+    h1 { font-size: 18px; margin: 0 0 10px; font-weight: 600; }
+    .small { font-size: 12px; opacity: 0.65; margin-bottom: 10px; }
+    pre { margin: 0; white-space: pre-wrap; word-wrap: break-word; font-size: 12px; line-height: 1.4; }
+    button { margin-top: 12px; border: 0; border-radius: 999px; padding: 10px 14px; cursor: pointer; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h1>Lunar Calendar</h1>
+    <div class="small" id="info">Loading…</div>
+    <pre id="out"></pre>
+    <button id="reload">Refresh</button>
+  </div>
+
+  <script>
+    // You can pass an endpoint like:
+    // https://your-site.netlify.app/?endpoint=/.netlify/functions/moon
+    const params = new URLSearchParams(location.search);
+    const endpoint = params.get("endpoint") || "/.netlify/functions/moon";
+
+    document.getElementById("info").textContent = `Endpoint: ${endpoint}`;
+
+    async function load() {
+      try {
+        const res = await fetch(endpoint, { cache: "no-store" });
+        const text = await res.text();
+        try {
+          const json = JSON.parse(text);
+          document.getElementById("out").textContent = JSON.stringify(json, null, 2);
+        } catch {
+          document.getElementById("out").textContent = text;
+        }
+      } catch (e) {
+        document.getElementById("out").textContent =
+          "Could not load data. If this works in browser but not in Adalo, it may be blocked by CORS.";
+      }
+    }
+
+    document.getElementById("reload").addEventListener("click", load);
+    load();
+  </script>
+</body>
+</html>
